@@ -1,0 +1,49 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Testing and cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Local editor settings
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IntelliReview datasets - keep large data files local
+data/raw/
+data/processed/
+data/splits/
+
+# Extracted dataset files
+data/**/extracted/
+
+# Temporary model artifacts
+models/
+*.pt
+*.pth
+*.ckpt
+
+# Training temporary files
+runs/
+outputs/
+
+# Audit samples and quarantine data
+data/audit/*.csv

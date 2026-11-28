@@ -1,0 +1,50 @@
+[
+    {
+        "dataset": "DiverseVul",
+        "file": "data\\processed\\cpp\\diversevul_normalized.csv",
+        "records": 330491,
+        "language": "c_cpp",
+        "identification_level": "dataset",
+        "identification_method": "Dataset-level identification based on the original DiverseVul research paper, which describes the dataset as C/C++ source code.",
+        "limitation": "The original dataset does not provide a per-function C-versus-C++ language label. Individual records cannot reliably be separated.",
+        "empty_code_records": 0,
+        "invalid_labels": 0,
+        "label_distribution": {
+            "0": 311546,
+            "1": 18945
+        },
+        "language_assignment_verified": true
+    },
+    {
+        "dataset": "PyCode-Vul Training",
+        "file": "data\\processed\\python\\pycode_vul_train_normalized.csv",
+        "records": 14193,
+        "language": "python",
+        "identification_level": "dataset",
+        "identification_method": "Dataset-level identification based on the PyCode-Vul Python source-code dataset and its function-source fields.",
+        "limitation": "The language label is assigned at dataset level; this script does not independently parse every function.",
+        "empty_code_records": 0,
+        "invalid_labels": 0,
+        "label_distribution": {
+            "0": 7947,
+            "1": 6246
+        },
+        "language_assignment_verified": true
+    },
+    {
+        "dataset": "PyCode-Vul Testing",
+        "file": "data\\processed\\python\\pycode_vul_test_normalized.csv",
+        "records": 3563,
+        "language": "python",
+        "identification_level": "dataset",
+        "identification_method": "Dataset-level identification based on the PyCode-Vul Python source-code dataset and its function-code field.",
+        "limitation": "The language label is assigned at dataset level; this script does not independently parse every function.",
+        "empty_code_records": 0,
+        "invalid_labels": 0,
+        "label_distribution": {
+            "0": 1962,
+            "1": 1601
+        },
+        "language_assignment_verified": true
+    }
+]

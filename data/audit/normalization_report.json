@@ -1,0 +1,44 @@
+[
+    {
+        "dataset": "DiverseVul",
+        "language": "unknown",
+        "original_records": 330492,
+        "normalized_records": 330491,
+        "missing_code_excluded": 1,
+        "invalid_label_excluded": 0,
+        "excluded_records": 1,
+        "label_distribution": {
+            "0": 311546,
+            "1": 18945
+        },
+        "duplicate_code_records_retained": 48
+    },
+    {
+        "dataset": "PyCode-Vul-Training",
+        "language": "python",
+        "original_records": 14248,
+        "normalized_records": 14193,
+        "missing_code_excluded": 55,
+        "invalid_label_excluded": 0,
+        "excluded_records": 55,
+        "label_distribution": {
+            "0": 7947,
+            "1": 6246
+        },
+        "duplicate_code_records_retained": 5
+    },
+    {
+        "dataset": "PyCode-Vul-Testing",
+        "language": "python",
+        "original_records": 3563,
+        "normalized_records": 3563,
+        "missing_code_excluded": 0,
+        "invalid_label_excluded": 0,
+        "excluded_records": 0,
+        "label_distribution": {
+            "0": 1962,
+            "1": 1601
+        },
+        "duplicate_code_records_retained": 0
+    }
+]

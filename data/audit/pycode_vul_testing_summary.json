@@ -1,0 +1,35 @@
+{
+    "dataset": "PyCode-Vul Testing",
+    "total_records": 3563,
+    "columns": [
+        "__source_file",
+        "cve_ids",
+        "cwe_ids",
+        "file_path",
+        "class",
+        "patched_function_source",
+        "predicted_cwe_ids",
+        "repo",
+        "sha",
+        "function_code"
+    ],
+    "missing_values": {
+        "__source_file": 1601,
+        "cve_ids": 0,
+        "cwe_ids": 0,
+        "file_path": 0,
+        "class": 0,
+        "patched_function_source": 18,
+        "predicted_cwe_ids": 1359,
+        "repo": 0,
+        "sha": 0,
+        "function_code": 0
+    },
+    "duplicate_source_code": 0,
+    "label_distributions": {
+        "class": {
+            "0": 1962,
+            "1": 1601
+        }
+    }
+}

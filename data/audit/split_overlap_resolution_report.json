@@ -1,0 +1,35 @@
+{
+    "project": "IntelliReview",
+    "purpose": "Remove normalized source-code overlap between training and validation partitions.",
+    "policy": "Validation files are preserved. Matching training rows are excluded.",
+    "datasets": [
+        {
+            "dataset": "DiverseVul",
+            "original_training_records": 276234,
+            "validation_records_unchanged": 54202,
+            "training_rows_removed": 24,
+            "remaining_training_records": 276210,
+            "remaining_training_labels": {
+                "0": 259257,
+                "1": 16953
+            },
+            "repository_overlap_after_filtering": 0,
+            "normalized_code_overlap_after_filtering": 0,
+            "status": "PASS"
+        },
+        {
+            "dataset": "PyCode-Vul",
+            "original_training_records": 12550,
+            "validation_records_unchanged": 1605,
+            "training_rows_removed": 0,
+            "remaining_training_records": 12550,
+            "remaining_training_labels": {
+                "0": 6611,
+                "1": 5939
+            },
+            "repository_overlap_after_filtering": 0,
+            "normalized_code_overlap_after_filtering": 0,
+            "status": "PASS"
+        }
+    ]
+}

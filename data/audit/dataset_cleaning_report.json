@@ -1,0 +1,43 @@
+{
+    "project": "IntelliReview",
+    "phase": "4.6",
+    "cleaning_policy": [
+        "Exact duplicates are reduced to one record.",
+        "Conflicting exact-code labels are quarantined.",
+        "Whitespace-normalized duplicates are retained.",
+        "Original source datasets are not modified.",
+        "Original test data is preserved except for exact duplicate or conflicting-label handling."
+    ],
+    "datasets": [
+        {
+            "dataset": "DiverseVul",
+            "original_records": 330491,
+            "conflicting_code_groups": 7,
+            "quarantined_records": 14,
+            "exact_duplicates_removed": 41,
+            "remaining_records": 330436,
+            "remaining_normalized_duplicate_records": 2165,
+            "automatic_label_changes": 0
+        },
+        {
+            "dataset": "PyCode-Vul Training",
+            "original_records": 14193,
+            "conflicting_code_groups": 0,
+            "quarantined_records": 0,
+            "exact_duplicates_removed": 5,
+            "remaining_records": 14188,
+            "remaining_normalized_duplicate_records": 40,
+            "automatic_label_changes": 0
+        },
+        {
+            "dataset": "PyCode-Vul Testing",
+            "original_records": 3563,
+            "conflicting_code_groups": 0,
+            "quarantined_records": 0,
+            "exact_duplicates_removed": 0,
+            "remaining_records": 3563,
+            "remaining_normalized_duplicate_records": 5,
+            "automatic_label_changes": 0
+        }
+    ]
+}

@@ -1,0 +1,80 @@
+{
+    "random_seed": 42,
+    "grouping_column": "repository",
+    "datasets": {
+        "DiverseVul": {
+            "train": {
+                "records": 243846,
+                "label_distribution": {
+                    "0": 228895,
+                    "1": 14951
+                },
+                "unique_repositories": 512
+            },
+            "validation": {
+                "records": 32361,
+                "label_distribution": {
+                    "0": 30359,
+                    "1": 2002
+                },
+                "unique_repositories": 128
+            },
+            "test": {
+                "records": 54202,
+                "label_distribution": {
+                    "0": 52218,
+                    "1": 1984
+                },
+                "unique_repositories": 160
+            },
+            "split_details": {
+                "test_random_seed": 42,
+                "validation_random_seed": 1042,
+                "training_rows_removed_due_to_normalized_code_overlap": 26,
+                "validation_rows_removed_due_to_normalized_code_overlap": 1,
+                "repository_overlap_counts": {
+                    "train_validation": 0,
+                    "train_test": 0,
+                    "validation_test": 0
+                },
+                "normalized_code_overlap_counts": {
+                    "train_validation": 0,
+                    "train_test": 0,
+                    "validation_test": 0
+                }
+            },
+            "dataset_language_note": "DiverseVul is a combined C/C++ dataset. The supplied records do not support claiming that every record is C++."
+        },
+        "PyCode-Vul": {
+            "train": {
+                "records": 12550,
+                "label_distribution": {
+                    "0": 6611,
+                    "1": 5939
+                },
+                "unique_repositories": 12
+            },
+            "validation": {
+                "records": 1605,
+                "label_distribution": {
+                    "0": 1331,
+                    "1": 274
+                },
+                "unique_repositories": 3
+            },
+            "official_test": {
+                "records": 3563,
+                "label_distribution": {
+                    "0": 1962,
+                    "1": 1601
+                },
+                "unique_repositories": 15
+            },
+            "training_rows_removed_due_to_normalized_test_overlap": 33,
+            "train_validation_repository_overlap": 0,
+            "train_test_repository_overlap": 12,
+            "validation_test_repository_overlap": 3,
+            "test_limitation": "Official test repositories overlap with training repositories. This test measures performance on the supplied benchmark, not unseen-repository generalization."
+        }
+    }
+}

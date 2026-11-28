@@ -1,0 +1,111 @@
+{
+    "project": "IntelliReview",
+    "phase": "4.5",
+    "purpose": "Duplicate detection and data leakage analysis",
+    "internal_duplicate_analysis": [
+        {
+            "dataset": "DiverseVul",
+            "total_records": 330491,
+            "exact_duplicate_records": 48,
+            "whitespace_normalized_duplicate_records": 2213
+        },
+        {
+            "dataset": "PyCode-Vul Training",
+            "total_records": 14193,
+            "exact_duplicate_records": 5,
+            "whitespace_normalized_duplicate_records": 45
+        },
+        {
+            "dataset": "PyCode-Vul Testing",
+            "total_records": 3563,
+            "exact_duplicate_records": 0,
+            "whitespace_normalized_duplicate_records": 5
+        }
+    ],
+    "label_conflict_analysis": [
+        {
+            "dataset": "DiverseVul",
+            "duplicate_code_groups_with_conflicting_labels": 7
+        },
+        {
+            "dataset": "PyCode-Vul Training",
+            "duplicate_code_groups_with_conflicting_labels": 0
+        },
+        {
+            "dataset": "PyCode-Vul Testing",
+            "duplicate_code_groups_with_conflicting_labels": 0
+        }
+    ],
+    "python_train_test_code_overlap": {
+        "exact_code_overlap": {
+            "unique_matching_fingerprints": 0,
+            "training_rows_affected": 0,
+            "testing_rows_affected": 0
+        },
+        "whitespace_normalized_overlap": {
+            "unique_matching_fingerprints": 30,
+            "training_rows_affected": 33,
+            "testing_rows_affected": 31
+        }
+    },
+    "python_train_test_metadata_overlap": {
+        "repository": {
+            "training_unique_values": 15,
+            "testing_unique_values": 15,
+            "overlap_count": 15,
+            "overlap_examples": [
+                "PyCQA/bandit",
+                "andresriancho/w3af",
+                "ansible/ansible",
+                "apache/airflow",
+                "django/django",
+                "jupyter/notebook",
+                "mlflow/mlflow",
+                "pallets/flask",
+                "paramiko/paramiko",
+                "psf/requests"
+            ]
+        },
+        "commit_hash": {
+            "training_unique_values": 10732,
+            "testing_unique_values": 3121,
+            "overlap_count": 872,
+            "overlap_examples": [
+                "00db98b5fea9c6341972d07b9644ac7e563789c1",
+                "017ce22a2f89096cc421bb0adfd333b6f7a2c514",
+                "0247a7d9ea40adc1fd7b36c22878f1b92662b01b",
+                "02cb0398b6c74efc57419f79ce8102d2598c8f68",
+                "03349014513114f1eaa413a9831b0027e4fbfa67",
+                "0367a92881e88df36dabb81ef837e5256f3db89d",
+                "03993819690fe8b98cdd8a6540bc6a107cdb9a63",
+                "03ace756eafc3f7a85f5b84d28ce1e7ce092c018",
+                "03bde15d03a38bb4de77609f1a30b23317f0e175",
+                "043443d2d3432d8c182f059cf2f30967eda73d1f"
+            ]
+        },
+        "repository_file_path": {
+            "training_unique_values": 5653,
+            "testing_unique_values": 2240,
+            "overlap_count": 1414,
+            "overlap_examples": [
+                "PyCQA/bandit||bandit/bandit.py",
+                "PyCQA/bandit||bandit/cli/baseline.py",
+                "PyCQA/bandit||bandit/cli/main.py",
+                "PyCQA/bandit||bandit/context.py",
+                "PyCQA/bandit||bandit/core/blacklisting.py",
+                "PyCQA/bandit||bandit/core/config.py",
+                "PyCQA/bandit||bandit/core/context.py",
+                "PyCQA/bandit||bandit/core/docs_utils.py",
+                "PyCQA/bandit||bandit/core/extension_loader.py",
+                "PyCQA/bandit||bandit/core/issue.py"
+            ]
+        }
+    },
+    "interpretation": {
+        "exact_code_overlap": "Matching source code between training and testing requires investigation.",
+        "normalized_code_overlap": "Whitespace-insensitive matches require investigation.",
+        "repository_overlap": "Shared repositories are a potential leakage indicator, not proof of leakage.",
+        "commit_overlap": "Shared commits are a potential leakage indicator, not proof of leakage.",
+        "automatic_deletion": false
+    }
+}

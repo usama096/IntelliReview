@@ -1,0 +1,136 @@
+{
+    "project": "IntelliReview",
+    "phase": "4.9",
+    "validation_status": "PASS",
+    "datasets": {
+        "cpp_train": {
+            "file": "data\\splits\\cpp\\train.csv",
+            "records": 243846,
+            "label_distribution": {
+                "0": 228895,
+                "1": 14951
+            },
+            "unique_repositories": 512,
+            "empty_code_records": 0,
+            "invalid_labels": 0,
+            "missing_repositories": 0,
+            "sha256": "5bacce18086be0bf083101b7c988a422e081da624eb24aa60c3b5d6ebbe67db3",
+            "status": "PASS"
+        },
+        "cpp_validation": {
+            "file": "data\\splits\\cpp\\validation.csv",
+            "records": 32361,
+            "label_distribution": {
+                "0": 30359,
+                "1": 2002
+            },
+            "unique_repositories": 128,
+            "empty_code_records": 0,
+            "invalid_labels": 0,
+            "missing_repositories": 0,
+            "sha256": "416d123408f14f3b3352d65683a05159447a148296dcbf13c244a889d45f17eb",
+            "status": "PASS"
+        },
+        "cpp_test": {
+            "file": "data\\splits\\cpp\\test.csv",
+            "records": 54202,
+            "label_distribution": {
+                "0": 52218,
+                "1": 1984
+            },
+            "unique_repositories": 160,
+            "empty_code_records": 0,
+            "invalid_labels": 0,
+            "missing_repositories": 0,
+            "sha256": "44ccc1865aeff8bb25d14a691bfd67d10ea56afa4d9492f138e682648b8d6d1f",
+            "status": "PASS"
+        },
+        "python_train": {
+            "file": "data\\splits\\python\\train.csv",
+            "records": 12550,
+            "label_distribution": {
+                "0": 6611,
+                "1": 5939
+            },
+            "unique_repositories": 12,
+            "empty_code_records": 0,
+            "invalid_labels": 0,
+            "missing_repositories": 0,
+            "sha256": "ff5bf14118d70f242f075e58c300ac05aa20ae56ce3b886c2848f76f2ef1b3d3",
+            "status": "PASS"
+        },
+        "python_validation": {
+            "file": "data\\splits\\python\\validation.csv",
+            "records": 1605,
+            "label_distribution": {
+                "0": 1331,
+                "1": 274
+            },
+            "unique_repositories": 3,
+            "empty_code_records": 0,
+            "invalid_labels": 0,
+            "missing_repositories": 0,
+            "sha256": "cf3e8bcbf6132cb361dcf29f35ec77f13c200cfd5b4dbb2d712c1413a9c3cbe1",
+            "status": "PASS"
+        },
+        "python_official_test": {
+            "file": "data\\splits\\python\\test_official.csv",
+            "records": 3563,
+            "label_distribution": {
+                "0": 1962,
+                "1": 1601
+            },
+            "unique_repositories": 15,
+            "empty_code_records": 0,
+            "invalid_labels": 0,
+            "missing_repositories": 0,
+            "sha256": "08e4699bc3c843d2b4d92d1e45f2cd11d47bcc746028fc68710ac3557281d2a5",
+            "status": "PASS"
+        }
+    },
+    "partition_checks": {
+        "DiverseVul_three_way": {
+            "repository_overlap_counts": {
+                "train_validation": 0,
+                "train_test": 0,
+                "validation_test": 0
+            },
+            "normalized_code_overlap_counts": {
+                "train_validation": 0,
+                "train_test": 0,
+                "validation_test": 0
+            },
+            "status": "PASS"
+        },
+        "PyCode-Vul_train_validation": {
+            "repository_overlap_counts": {
+                "train_validation": 0
+            },
+            "normalized_code_overlap_counts": {
+                "train_validation": 0
+            },
+            "status": "PASS"
+        }
+    },
+    "official_test_integrity": {
+        "records": 3563,
+        "matches_cleaned_source": true,
+        "status": "PASS"
+    },
+    "manifest_integrity": {
+        "files_verified": 20,
+        "final_split_files_registered": 6,
+        "status": "PASS"
+    },
+    "official_test_repository_overlap": {
+        "train_test": 12,
+        "validation_test": 3,
+        "interpretation": "Official test repositories overlap with training and/or validation repositories. This is not an unseen-repository evaluation."
+    },
+    "limitations": [
+        "DiverseVul is a combined C/C++ dataset, not verified C++-only.",
+        "DiverseVul test partition is a repository-grouped holdout created from the cleaned dataset, not an official supplied test set.",
+        "PyCode-Vul official test repositories overlap with training and validation repositories.",
+        "The official PyCode-Vul test set is not an unseen-repository evaluation."
+    ]
+}

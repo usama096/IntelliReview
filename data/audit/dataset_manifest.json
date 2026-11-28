@@ -1,0 +1,736 @@
+{
+    "project": "IntelliReview",
+    "phase": "4.8",
+    "manifest_created_utc": "2026-11-28T18:32:15.713755+00:00",
+    "purpose": "Dataset provenance, integrity verification, and reproducibility tracking.",
+    "dataset_language_scope": {
+        "DiverseVul": "Combined C/C++ dataset; not verified as C++-only.",
+        "PyCode-Vul": "Python"
+    },
+    "files": {
+        "original_archives": [
+            {
+                "file": "data/raw/cpp/diversevul_20230702.zip",
+                "size_bytes": 118130940,
+                "sha256": "fea22ee1dd307f65f132e56c1a0ca4592a47dc1aaa5b32d9cf3a3b92f9f4ac4d"
+            },
+            {
+                "file": "data/raw/python/archive (1).zip",
+                "size_bytes": 14636510,
+                "sha256": "660029f51ae9d6e6265194b01aeabff77b19d105acc03ea85fff8b39f9fbab4f"
+            }
+        ],
+        "normalized_datasets": [
+            {
+                "file": "data/processed/cpp/diversevul_normalized.csv",
+                "size_bytes": 694261690,
+                "sha256": "b8fd741101b2dc0bc4b2ba6bdb5ec0ef45316718fc0b2b4bc07ab6c003c9a2ca",
+                "dataset_metadata": {
+                    "records": 330491,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 330491,
+                        "repository": 0,
+                        "file_path": 330491,
+                        "commit_hash": 0,
+                        "cwe": 0,
+                        "cve": 330491,
+                        "source_file": 330491,
+                        "message": 186,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 311546,
+                        "1": 18945
+                    },
+                    "unique_repositories": 800,
+                    "language_distribution": {
+                        "c_cpp": 330491
+                    }
+                }
+            },
+            {
+                "file": "data/processed/python/pycode_vul_train_normalized.csv",
+                "size_bytes": 73905737,
+                "sha256": "b0f1bed00cc4173ccf807f8515fa229c4dd8f666e432f3f5d05f8ad5321f3654",
+                "dataset_metadata": {
+                    "records": 14193,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 46,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 5416,
+                        "cve": 0,
+                        "source_file": 6246,
+                        "message": 14193,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 7947,
+                        "1": 6246
+                    },
+                    "unique_repositories": 15,
+                    "language_distribution": {
+                        "python": 14193
+                    }
+                }
+            },
+            {
+                "file": "data/processed/python/pycode_vul_test_normalized.csv",
+                "size_bytes": 20162849,
+                "sha256": "08e4699bc3c843d2b4d92d1e45f2cd11d47bcc746028fc68710ac3557281d2a5",
+                "dataset_metadata": {
+                    "records": 3563,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 18,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 1359,
+                        "cve": 0,
+                        "source_file": 1601,
+                        "message": 3563,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 1962,
+                        "1": 1601
+                    },
+                    "unique_repositories": 15,
+                    "language_distribution": {
+                        "python": 3563
+                    }
+                }
+            }
+        ],
+        "cleaned_datasets": [
+            {
+                "file": "data/processed/cpp/diversevul_cleaned.csv",
+                "size_bytes": 694217829,
+                "sha256": "d8564e084e484fe4c2275c5f1c146a5fd3f45643734c4af83e60937dfd4301d8",
+                "dataset_metadata": {
+                    "records": 330436,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 330436,
+                        "repository": 0,
+                        "file_path": 330436,
+                        "commit_hash": 0,
+                        "cwe": 0,
+                        "cve": 330436,
+                        "source_file": 330436,
+                        "message": 186,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 311498,
+                        "1": 18938
+                    },
+                    "unique_repositories": 800,
+                    "language_distribution": {
+                        "c_cpp": 330436
+                    }
+                }
+            },
+            {
+                "file": "data/processed/python/pycode_vul_train_cleaned.csv",
+                "size_bytes": 73563828,
+                "sha256": "16fdca2c5afa16215b3f61e0e7d1332b4278c91956608d92b9a8b114d3def69b",
+                "dataset_metadata": {
+                    "records": 14188,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 46,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 5415,
+                        "cve": 0,
+                        "source_file": 6242,
+                        "message": 14188,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 7946,
+                        "1": 6242
+                    },
+                    "unique_repositories": 15,
+                    "language_distribution": {
+                        "python": 14188
+                    }
+                }
+            },
+            {
+                "file": "data/processed/python/pycode_vul_test_cleaned.csv",
+                "size_bytes": 20162849,
+                "sha256": "08e4699bc3c843d2b4d92d1e45f2cd11d47bcc746028fc68710ac3557281d2a5",
+                "dataset_metadata": {
+                    "records": 3563,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 18,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 1359,
+                        "cve": 0,
+                        "source_file": 1601,
+                        "message": 3563,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 1962,
+                        "1": 1601
+                    },
+                    "unique_repositories": 15,
+                    "language_distribution": {
+                        "python": 3563
+                    }
+                }
+            }
+        ],
+        "final_splits": [
+            {
+                "file": "data/splits/cpp/train.csv",
+                "size_bytes": 530084628,
+                "sha256": "5bacce18086be0bf083101b7c988a422e081da624eb24aa60c3b5d6ebbe67db3",
+                "dataset_metadata": {
+                    "records": 243846,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 243846,
+                        "repository": 0,
+                        "file_path": 243846,
+                        "commit_hash": 0,
+                        "cwe": 0,
+                        "cve": 243846,
+                        "source_file": 243846,
+                        "message": 186,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 228895,
+                        "1": 14951
+                    },
+                    "unique_repositories": 512,
+                    "language_distribution": {
+                        "c_cpp": 243846
+                    }
+                }
+            },
+            {
+                "file": "data/splits/cpp/validation.csv",
+                "size_bytes": 69021754,
+                "sha256": "416d123408f14f3b3352d65683a05159447a148296dcbf13c244a889d45f17eb",
+                "dataset_metadata": {
+                    "records": 32361,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 32361,
+                        "repository": 0,
+                        "file_path": 32361,
+                        "commit_hash": 0,
+                        "cwe": 0,
+                        "cve": 32361,
+                        "source_file": 32361,
+                        "message": 0,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 30359,
+                        "1": 2002
+                    },
+                    "unique_repositories": 128,
+                    "language_distribution": {
+                        "c_cpp": 32361
+                    }
+                }
+            },
+            {
+                "file": "data/splits/cpp/test.csv",
+                "size_bytes": 95069212,
+                "sha256": "44ccc1865aeff8bb25d14a691bfd67d10ea56afa4d9492f138e682648b8d6d1f",
+                "dataset_metadata": {
+                    "records": 54202,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 54202,
+                        "repository": 0,
+                        "file_path": 54202,
+                        "commit_hash": 0,
+                        "cwe": 0,
+                        "cve": 54202,
+                        "source_file": 54202,
+                        "message": 0,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 52218,
+                        "1": 1984
+                    },
+                    "unique_repositories": 160,
+                    "language_distribution": {
+                        "c_cpp": 54202
+                    }
+                }
+            },
+            {
+                "file": "data/splits/python/train.csv",
+                "size_bytes": 57331193,
+                "sha256": "ff5bf14118d70f242f075e58c300ac05aa20ae56ce3b886c2848f76f2ef1b3d3",
+                "dataset_metadata": {
+                    "records": 12550,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 43,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 4432,
+                        "cve": 0,
+                        "source_file": 5939,
+                        "message": 12550,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 6611,
+                        "1": 5939
+                    },
+                    "unique_repositories": 12,
+                    "language_distribution": {
+                        "python": 12550
+                    }
+                }
+            },
+            {
+                "file": "data/splits/python/validation.csv",
+                "size_bytes": 15977390,
+                "sha256": "cf3e8bcbf6132cb361dcf29f35ec77f13c200cfd5b4dbb2d712c1413a9c3cbe1",
+                "dataset_metadata": {
+                    "records": 1605,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 3,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 980,
+                        "cve": 0,
+                        "source_file": 274,
+                        "message": 1605,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 1331,
+                        "1": 274
+                    },
+                    "unique_repositories": 3,
+                    "language_distribution": {
+                        "python": 1605
+                    }
+                }
+            },
+            {
+                "file": "data/splits/python/test_official.csv",
+                "size_bytes": 20162849,
+                "sha256": "08e4699bc3c843d2b4d92d1e45f2cd11d47bcc746028fc68710ac3557281d2a5",
+                "dataset_metadata": {
+                    "records": 3563,
+                    "columns": [
+                        "sample_id",
+                        "source_dataset",
+                        "language",
+                        "code",
+                        "label",
+                        "patched_code",
+                        "repository",
+                        "file_path",
+                        "commit_hash",
+                        "cwe",
+                        "cve",
+                        "source_file",
+                        "message",
+                        "original_row_index"
+                    ],
+                    "missing_values": {
+                        "sample_id": 0,
+                        "source_dataset": 0,
+                        "language": 0,
+                        "code": 0,
+                        "label": 0,
+                        "patched_code": 18,
+                        "repository": 0,
+                        "file_path": 0,
+                        "commit_hash": 0,
+                        "cwe": 1359,
+                        "cve": 0,
+                        "source_file": 1601,
+                        "message": 3563,
+                        "original_row_index": 0
+                    },
+                    "label_distribution": {
+                        "0": 1962,
+                        "1": 1601
+                    },
+                    "unique_repositories": 15,
+                    "language_distribution": {
+                        "python": 3563
+                    }
+                }
+            }
+        ],
+        "audit_reports": [
+            {
+                "file": "data/audit/dataset_audit_summary.json",
+                "size_bytes": 2588,
+                "sha256": "2acbf5cc747adbe8c84f3c0b0c2477c6943e222bc90f818013a66e6152646229"
+            },
+            {
+                "file": "data/audit/normalization_report.json",
+                "size_bytes": 1224,
+                "sha256": "3e1f14004653d697bc5af00e50fb1360dc089d2d7254fb53a43d8b2c2a637fbb"
+            },
+            {
+                "file": "data/audit/language_identification_report.json",
+                "size_bytes": 2183,
+                "sha256": "7779b04a458f51d22dfb217f9b7056c0b4a3509f6b4e3e7507edfab5e81b470b"
+            },
+            {
+                "file": "data/audit/data_leakage_report.json",
+                "size_bytes": 4337,
+                "sha256": "9d579f63d28c71000f9972f4b8d1fe07a0eb30bf7563d804962ec74a7390be67"
+            },
+            {
+                "file": "data/audit/dataset_cleaning_report.json",
+                "size_bytes": 1574,
+                "sha256": "a65a4ac1c07c40b84e30bc4577c75ac1138e9500b91dc03a659ada4404f104a8"
+            },
+            {
+                "file": "data/audit/dataset_split_report.json",
+                "size_bytes": 2896,
+                "sha256": "554ebdfc49efc5de0c2d78783fb3e848450aa4fc32d7b7b2453e9b251bb92976"
+            }
+        ]
+    },
+    "split_configuration": {
+        "random_seed": 42,
+        "grouping_column": "repository",
+        "datasets": {
+            "DiverseVul": {
+                "train": {
+                    "records": 243846,
+                    "label_distribution": {
+                        "0": 228895,
+                        "1": 14951
+                    },
+                    "unique_repositories": 512
+                },
+                "validation": {
+                    "records": 32361,
+                    "label_distribution": {
+                        "0": 30359,
+                        "1": 2002
+                    },
+                    "unique_repositories": 128
+                },
+                "test": {
+                    "records": 54202,
+                    "label_distribution": {
+                        "0": 52218,
+                        "1": 1984
+                    },
+                    "unique_repositories": 160
+                },
+                "split_details": {
+                    "test_random_seed": 42,
+                    "validation_random_seed": 1042,
+                    "training_rows_removed_due_to_normalized_code_overlap": 26,
+                    "validation_rows_removed_due_to_normalized_code_overlap": 1,
+                    "repository_overlap_counts": {
+                        "train_validation": 0,
+                        "train_test": 0,
+                        "validation_test": 0
+                    },
+                    "normalized_code_overlap_counts": {
+                        "train_validation": 0,
+                        "train_test": 0,
+                        "validation_test": 0
+                    }
+                },
+                "dataset_language_note": "DiverseVul is a combined C/C++ dataset. The supplied records do not support claiming that every record is C++."
+            },
+            "PyCode-Vul": {
+                "train": {
+                    "records": 12550,
+                    "label_distribution": {
+                        "0": 6611,
+                        "1": 5939
+                    },
+                    "unique_repositories": 12
+                },
+                "validation": {
+                    "records": 1605,
+                    "label_distribution": {
+                        "0": 1331,
+                        "1": 274
+                    },
+                    "unique_repositories": 3
+                },
+                "official_test": {
+                    "records": 3563,
+                    "label_distribution": {
+                        "0": 1962,
+                        "1": 1601
+                    },
+                    "unique_repositories": 15
+                },
+                "training_rows_removed_due_to_normalized_test_overlap": 33,
+                "train_validation_repository_overlap": 0,
+                "train_test_repository_overlap": 12,
+                "validation_test_repository_overlap": 3,
+                "test_limitation": "Official test repositories overlap with training repositories. This test measures performance on the supplied benchmark, not unseen-repository generalization."
+            }
+        }
+    },
+    "environment": {
+        "python_version": "3.12.10",
+        "python_implementation": "CPython",
+        "operating_system": "Windows-11-10.0.22621-SP0",
+        "pandas_version": "3.1.1",
+        "scikit_learn_version": "1.9.1"
+    },
+    "reproducibility_notes": [
+        "Original dataset archives are preserved.",
+        "Dataset files are identified by SHA-256 hashes.",
+        "DiverseVul uses repository-grouped training, validation and test partitions.",
+        "DiverseVul partitions are checked for normalized-code overlap.",
+        "DiverseVul does not supply an official test partition; its test partition is created from the cleaned dataset.",
+        "PyCode-Vul official test data is preserved.",
+        "PyCode-Vul official test repositories overlap with training and validation repositories.",
+        "No unseen-repository test claim is made for PyCode-Vul.",
+        "Model training has not been performed in Phase 4."
+    ]
+}

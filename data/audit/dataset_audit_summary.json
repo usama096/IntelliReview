@@ -1,0 +1,103 @@
+[
+    {
+        "dataset": "DiverseVul",
+        "total_records": 330492,
+        "columns": [
+            "func",
+            "target",
+            "cwe",
+            "project",
+            "commit_id",
+            "hash",
+            "size",
+            "message"
+        ],
+        "missing_values": {
+            "func": 0,
+            "target": 0,
+            "cwe": 0,
+            "project": 0,
+            "commit_id": 0,
+            "hash": 0,
+            "size": 0,
+            "message": 0
+        },
+        "duplicate_source_code": 0,
+        "label_distributions": {
+            "target": {
+                "0": 311547,
+                "1": 18945
+            }
+        }
+    },
+    {
+        "dataset": "PyCode-Vul Training",
+        "total_records": 14248,
+        "columns": [
+            "__source_file",
+            "cve_ids",
+            "cwe_ids",
+            "file_path",
+            "label",
+            "patched_function_source",
+            "predicted_cwe_ids",
+            "repo",
+            "sha",
+            "vulnerable_function_source"
+        ],
+        "missing_values": {
+            "__source_file": 6298,
+            "cve_ids": 0,
+            "cwe_ids": 0,
+            "file_path": 0,
+            "label": 0,
+            "patched_function_source": 101,
+            "predicted_cwe_ids": 5418,
+            "repo": 0,
+            "sha": 0,
+            "vulnerable_function_source": 55
+        },
+        "duplicate_source_code": 59,
+        "label_distributions": {
+            "label": {
+                "0": 7950,
+                "1": 6298
+            }
+        }
+    },
+    {
+        "dataset": "PyCode-Vul Testing",
+        "total_records": 3563,
+        "columns": [
+            "__source_file",
+            "cve_ids",
+            "cwe_ids",
+            "file_path",
+            "class",
+            "patched_function_source",
+            "predicted_cwe_ids",
+            "repo",
+            "sha",
+            "function_code"
+        ],
+        "missing_values": {
+            "__source_file": 1601,
+            "cve_ids": 0,
+            "cwe_ids": 0,
+            "file_path": 0,
+            "class": 0,
+            "patched_function_source": 18,
+            "predicted_cwe_ids": 1359,
+            "repo": 0,
+            "sha": 0,
+            "function_code": 0
+        },
+        "duplicate_source_code": 0,
+        "label_distributions": {
+            "class": {
+                "0": 1962,
+                "1": 1601
+            }
+        }
+    }
+]
