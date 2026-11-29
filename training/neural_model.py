@@ -13,22 +13,21 @@ from torch.nn.utils.rnn import (
 PAD_TOKEN = "<PAD>"
 UNK_TOKEN = "<UNK>"
 
+TOKEN_PATTERN = re.compile(
+    r"[A-Za-z_]\w*"
+    r"|\d+(?:\.\d+)?"
+    r"|==|!=|<=|>=|->|::|&&|\|\|"
+    r"|\+\+|--|\+=|-=|\*=|/="
+    r"|[^\s]"
+)
+
 
 def tokenize_code(code: str) -> list[str]:
     """
     Tokenize source code while retaining common programming
-    operators, identifiers, numbers and punctuation.
+    operators, identifiers, numbers, and punctuation.
     """
-
-    pattern = (
-        r"[A-Za-z_]\w*"
-        r"|\d+(?:\.\d+)?"
-        r"|==|!=|<=|>=|->|::|&&|\|\|"
-        r"|\+\+|--|\+=|-=|\*=|/="
-        r"|[^\s]"
-    )
-
-    return re.findall(pattern, str(code))
+    return TOKEN_PATTERN.findall(str(code))
 
 
 class CodeVocabulary:
@@ -38,9 +37,12 @@ class CodeVocabulary:
 
     def __init__(
         self,
-        max_size: int = 50000,
+        max_size: int = 50_000,
         min_frequency: int = 2,
     ):
+        if max_size < 2:
+            raise ValueError("Vocabulary size must be at least 2.")
+
         self.max_size = max_size
         self.min_frequency = min_frequency
 
@@ -49,7 +51,13 @@ class CodeVocabulary:
             UNK_TOKEN: 1,
         }
 
-    def build(self, code_samples: list[str]) -> None:
+    def build(self, code_samples) -> None:
+        """
+        Build vocabulary from an iterable of source-code strings.
+
+        The iterable is consumed directly to avoid creating an
+        additional full-size list of source-code references.
+        """
         counter = Counter()
 
         for code in code_samples:
@@ -61,9 +69,7 @@ class CodeVocabulary:
             if frequency >= self.min_frequency
         ]
 
-        available_tokens = available_tokens[
-            : self.max_size - 2
-        ]
+        available_tokens = available_tokens[: self.max_size - 2]
 
         self.token_to_id = {
             PAD_TOKEN: 0,
@@ -72,16 +78,13 @@ class CodeVocabulary:
 
         for token in available_tokens:
             if token not in self.token_to_id:
-                self.token_to_id[token] = len(
-                    self.token_to_id
-                )
+                self.token_to_id[token] = len(self.token_to_id)
 
     def encode(
         self,
         code: str,
-        max_length: int = 512,
+        max_length: int = 256,
     ) -> list[int]:
-
         tokens = tokenize_code(code)[:max_length]
 
         encoded = [
@@ -156,19 +159,25 @@ class AttentionLayer(nn.Module):
 
 class BiLSTMAttention(nn.Module):
     """
-    Bidirectional LSTM with additive attention
-    for binary source-code vulnerability classification.
+    Bidirectional LSTM with additive attention for binary
+    source-code vulnerability classification.
     """
 
     def __init__(
         self,
         vocab_size: int,
-        embedding_dim: int = 128,
-        hidden_dim: int = 128,
+        embedding_dim: int = 64,
+        hidden_dim: int = 64,
         dropout: float = 0.3,
-        num_layers: int = 2,
+        num_layers: int = 1,
     ):
         super().__init__()
+
+        if vocab_size < 2:
+            raise ValueError("Vocabulary must contain at least 2 tokens.")
+
+        if num_layers < 1:
+            raise ValueError("num_layers must be at least 1.")
 
         self.embedding = nn.Embedding(
             num_embeddings=vocab_size,
@@ -205,9 +214,8 @@ class BiLSTMAttention(nn.Module):
 
         Returns:
             logits: Raw classification scores [batch].
-            attention_weights: Attention distribution.
+            attention_weights: Attention distribution [batch, sequence].
         """
-
         mask = token_ids.ne(0)
 
         embedded = self.embedding(token_ids)

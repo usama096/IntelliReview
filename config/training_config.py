@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,15 +16,19 @@ class TrainingConfig:
     min_df: int = 2
     max_df: float = 0.95
 
-    # Neural model
-    embedding_dim: int = 128
-    hidden_dim: int = 128
+    # Neural model: conservative local CPU configuration
+    embedding_dim: int = 64
+    hidden_dim: int = 64
+    num_layers: int = 1
     dropout: float = 0.3
-    batch_size: int = 32
+    batch_size: int = 8
     learning_rate: float = 0.001
-    epochs: int = 10
+    epochs: int = 3
 
-    # Training settings
+    # Sequence and training settings
+    max_sequence_length: int = 256
+    vocabulary_size: int = 50_000
+    minimum_token_frequency: int = 2
     num_workers: int = 0
     device: str = "cpu"
 

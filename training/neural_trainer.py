@@ -1,9 +1,11 @@
 
 import argparse
+import gc
 import json
 import os
 import random
 import time
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -19,27 +21,18 @@ from training.neural_model import (
     BiLSTMAttention,
     CodeVocabulary,
 )
-from training.reproducibility import (
-    set_reproducibility,
-    get_device,
-)
+from training.reproducibility import set_reproducibility
 from utils.metrics import calculate_metrics
 
 
-MAX_SEQUENCE_LENGTH = 512
 PATIENCE = 3
 MIN_DELTA = 1e-4
 GRADIENT_CLIP = 1.0
+TOKEN_CACHE_SIZE = 512
 
 
 def get_artifact_directories():
-    """
-    Use a persistent artifact directory when configured.
-
-    In Colab, set INTELLIREVIEW_ARTIFACT_DIR to a Google Drive
-    directory so checkpoints survive runtime disconnections.
-    """
-
+    """Create and return local model and result directories."""
     artifact_root = Path(
         os.environ.get(
             "INTELLIREVIEW_ARTIFACT_DIR",
@@ -57,17 +50,14 @@ def get_artifact_directories():
 
 
 def save_checkpoint(path: Path, state: dict) -> None:
-    """Save checkpoints using a temporary file."""
-
+    """Save a checkpoint through a temporary file."""
     temporary_path = path.with_suffix(path.suffix + ".tmp")
-
     torch.save(state, temporary_path)
     temporary_path.replace(path)
 
 
 def save_json(path: Path, data: dict) -> None:
-    """Write JSON safely using a temporary file."""
-
+    """Write JSON safely through a temporary file."""
     temporary_path = path.with_suffix(path.suffix + ".tmp")
 
     with temporary_path.open("w", encoding="utf-8") as file:
@@ -77,21 +67,40 @@ def save_json(path: Path, data: dict) -> None:
 
 
 class CodeDataset(Dataset):
-    """Convert source-code samples into token ID sequences."""
+    """
+    Dataset that retains the complete source-code partition.
+
+    Tokenization is performed lazily. A bounded LRU cache keeps
+    recently encoded samples available without caching the
+    entire dataset in RAM.
+    """
 
     def __init__(self, dataframe, vocabulary):
         self.codes = dataframe["code"].tolist()
-        self.labels = dataframe["label"].tolist()
+        self.labels = dataframe["label"].to_numpy(dtype=np.float32)
+
         self.vocabulary = vocabulary
+        self.max_length = CONFIG.max_sequence_length
+
+        self.cache = OrderedDict()
 
     def __len__(self):
         return len(self.codes)
 
     def __getitem__(self, index):
-        token_ids = self.vocabulary.encode(
-            self.codes[index],
-            max_length=MAX_SEQUENCE_LENGTH,
-        )
+        if index in self.cache:
+            token_ids = self.cache.pop(index)
+            self.cache[index] = token_ids
+        else:
+            token_ids = self.vocabulary.encode(
+                self.codes[index],
+                max_length=self.max_length,
+            )
+
+            self.cache[index] = token_ids
+
+            if len(self.cache) > TOKEN_CACHE_SIZE:
+                self.cache.popitem(last=False)
 
         return (
             torch.tensor(token_ids, dtype=torch.long),
@@ -100,8 +109,7 @@ class CodeDataset(Dataset):
 
 
 def collate_batch(batch):
-    """Pad sequences within each batch."""
-
+    """Pad token sequences within a batch."""
     sequences, labels = zip(*batch)
 
     lengths = torch.tensor(
@@ -115,22 +123,19 @@ def collate_batch(batch):
         padding_value=0,
     )
 
-    labels = torch.stack(labels)
-
-    return padded_sequences, lengths, labels
+    return padded_sequences, lengths, torch.stack(labels)
 
 
-def create_loader(dataframe, vocabulary, shuffle):
-    dataset = CodeDataset(dataframe, vocabulary)
-
+def create_loader(dataset, shuffle):
+    """Create a DataLoader from an existing CodeDataset."""
     return DataLoader(
         dataset,
         batch_size=CONFIG.batch_size,
         shuffle=shuffle,
         num_workers=CONFIG.num_workers,
         collate_fn=collate_batch,
-        pin_memory=torch.cuda.is_available(),
-        persistent_workers=CONFIG.num_workers > 0,
+        pin_memory=False,
+        persistent_workers=False,
     )
 
 
@@ -139,16 +144,9 @@ def run_epoch(
     loader,
     criterion,
     optimizer,
-    scaler,
     device,
-    use_amp,
 ):
-    """
-    Run one training or validation epoch.
-
-    Mixed precision is enabled only on CUDA.
-    """
-
+    """Run one complete training or validation epoch."""
     training = optimizer is not None
 
     model.train() if training else model.eval()
@@ -158,52 +156,40 @@ def run_epoch(
     all_probabilities = []
 
     for token_ids, lengths, labels in loader:
-        token_ids = token_ids.to(
-            device,
-            non_blocking=True,
-        )
-
-        labels = labels.to(
-            device,
-            non_blocking=True,
-        )
+        token_ids = token_ids.to(device)
+        labels = labels.to(device)
 
         if training:
             optimizer.zero_grad(set_to_none=True)
 
         with torch.set_grad_enabled(training):
-            with torch.amp.autocast(
-                device_type=device.type,
-                dtype=torch.float16,
-                enabled=use_amp,
-            ):
-                logits, _ = model(token_ids, lengths)
-                loss = criterion(logits, labels)
+            logits, _ = model(token_ids, lengths)
+            loss = criterion(logits, labels)
 
             if training:
-                scaler.scale(loss).backward()
-
-                scaler.unscale_(optimizer)
+                loss.backward()
 
                 nn.utils.clip_grad_norm_(
                     model.parameters(),
                     max_norm=GRADIENT_CLIP,
                 )
 
-                scaler.step(optimizer)
-                scaler.update()
+                optimizer.step()
 
         total_loss += loss.detach().item() * labels.size(0)
 
-        probabilities = torch.sigmoid(logits.float())
+        probabilities = torch.sigmoid(logits.detach())
 
         all_labels.extend(
             labels.detach().cpu().numpy().tolist()
         )
 
         all_probabilities.extend(
-            probabilities.detach().cpu().numpy().tolist()
+            probabilities.cpu().numpy().tolist()
         )
+
+    if len(loader.dataset) == 0:
+        raise ValueError("Cannot run an epoch on an empty dataset.")
 
     average_loss = total_loss / len(loader.dataset)
 
@@ -215,146 +201,72 @@ def run_epoch(
 
 
 def restore_random_states(checkpoint):
-    """Restore random states when resuming an experiment."""
-
+    """Restore random states when resuming training."""
     random.setstate(checkpoint["python_rng_state"])
     np.random.set_state(checkpoint["numpy_rng_state"])
     torch.set_rng_state(checkpoint["torch_rng_state"])
 
-    if (
-        torch.cuda.is_available()
-        and checkpoint.get("cuda_rng_states") is not None
-    ):
-        torch.cuda.set_rng_state_all(
-            checkpoint["cuda_rng_states"]
-        )
-
 
 def get_random_states():
     """Capture random states for checkpoint recovery."""
-
     return {
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
         "torch_rng_state": torch.get_rng_state(),
-        "cuda_rng_states": (
-            torch.cuda.get_rng_state_all()
-            if torch.cuda.is_available()
-            else None
-        ),
     }
 
 
 def load_or_build_vocabulary(
-    language,
     train_df,
     vocabulary_path,
     resume,
 ):
-    """Load the saved vocabulary when resuming; otherwise build it."""
-
+    """Load a saved vocabulary or build it from training data only."""
     if resume and vocabulary_path.exists():
-        with vocabulary_path.open(
-            "r",
-            encoding="utf-8",
-        ) as file:
-            vocabulary = CodeVocabulary.from_dict(
-                json.load(file)
-            )
+        with vocabulary_path.open("r", encoding="utf-8") as file:
+            vocabulary = CodeVocabulary.from_dict(json.load(file))
 
         print("Restored saved training vocabulary.")
         return vocabulary
 
     vocabulary = CodeVocabulary(
-        max_size=50000,
-        min_frequency=2,
+        max_size=CONFIG.vocabulary_size,
+        min_frequency=CONFIG.minimum_token_frequency,
     )
 
-    print("Building vocabulary from training data only...")
+    print("Building vocabulary from the complete training partition...")
 
-    vocabulary.build(
-        train_df["code"].tolist()
-    )
+    vocabulary.build(train_df["code"])
 
     save_json(
         vocabulary_path,
         vocabulary.to_dict(),
     )
 
-    print(f"Vocabulary size: {len(vocabulary)}")
+    print(f"Vocabulary size: {len(vocabulary):,}")
 
     return vocabulary
 
 
-def train_neural_model(language: str, resume: bool = False) -> dict:
-    """Train one language-specific BiLSTM + Attention model."""
+def load_training_data(language, vocabulary_path, resume):
+    """
+    Load the complete training partition.
 
-    if language not in {"cpp", "python"}:
-        raise ValueError("Language must be 'cpp' or 'python'.")
-
-    set_reproducibility(CONFIG.random_seed)
-
-    device = get_device()
-    use_amp = device.type == "cuda"
-
-    model_directory, results_directory = (
-        get_artifact_directories()
-    )
-
-    checkpoint_path = (
-        model_directory / f"{language}_latest.pt"
-    )
-
-    best_model_path = (
-        model_directory / f"{language}_best.pt"
-    )
-
-    vocabulary_path = (
-        model_directory / f"{language}_vocabulary.json"
-    )
-
-    history_path = (
-        results_directory / f"{language}_history.json"
-    )
-
-    config_path = (
-        results_directory / f"{language}_experiment_config.json"
-    )
-
-    print("\n" + "=" * 60)
-    print(f"INTELLIREVIEW NEURAL TRAINING: {language.upper()}")
-    print(f"Device: {device}")
-    print(f"Mixed precision: {use_amp}")
-    print("=" * 60)
+    The complete CSV is loaded into Pandas. After vocabulary
+    construction and dataset preparation, unnecessary DataFrame
+    structures are released.
+    """
+    print("\nLoading complete training dataset...")
 
     train_df = load_dataset(
         language,
         "train",
     ).dataframe
 
-    validation_df = load_dataset(
-        language,
-        "validation",
-    ).dataframe
+    if train_df.empty:
+        raise ValueError("Training dataset is empty.")
 
-    vocabulary = load_or_build_vocabulary(
-        language,
-        train_df,
-        vocabulary_path,
-        resume,
-    )
-
-    train_loader = create_loader(
-        train_df,
-        vocabulary,
-        shuffle=True,
-    )
-
-    validation_loader = create_loader(
-        validation_df,
-        vocabulary,
-        shuffle=False,
-    )
+    training_samples = len(train_df)
 
     label_counts = train_df["label"].value_counts()
 
@@ -368,12 +280,149 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
 
     positive_weight = negatives / positives
 
+    print(f"Training samples: {training_samples:,}")
+    print(f"Class 0 samples: {negatives:,}")
+    print(f"Class 1 samples: {positives:,}")
+
+    vocabulary = load_or_build_vocabulary(
+        train_df,
+        vocabulary_path,
+        resume,
+    )
+
+    train_dataset = CodeDataset(
+        train_df,
+        vocabulary,
+    )
+
+    del train_df
+    gc.collect()
+
+    print("Training dataset prepared.")
+
+    return (
+        train_dataset,
+        vocabulary,
+        positive_weight,
+        training_samples,
+    )
+
+
+def load_validation_data(language, vocabulary):
+    """
+    Load the complete validation partition.
+
+    Validation data is encoded using the training vocabulary.
+    It is never used to construct or update the vocabulary.
+    """
+    print("\nLoading complete validation dataset...")
+
+    validation_df = load_dataset(
+        language,
+        "validation",
+    ).dataframe
+
+    if validation_df.empty:
+        raise ValueError("Validation dataset is empty.")
+
+    validation_samples = len(validation_df)
+
+    validation_dataset = CodeDataset(
+        validation_df,
+        vocabulary,
+    )
+
+    del validation_df
+    gc.collect()
+
+    print(f"Validation samples: {validation_samples:,}")
+    print("Validation dataset prepared.")
+
+    return validation_dataset, validation_samples
+
+
+def train_neural_model(language: str, resume: bool = False) -> dict:
+    """
+    Train one language-specific BiLSTM + Attention model.
+
+    Full training and validation partitions are loaded without
+    chunking or downsampling.
+
+    Best checkpoint selection and early stopping use validation
+    PR-AUC. Validation loss is also recorded.
+    """
+    language = language.lower().strip()
+
+    if language not in {"cpp", "python"}:
+        raise ValueError("Language must be 'cpp' or 'python'.")
+
+    set_reproducibility(CONFIG.random_seed)
+
+    device = torch.device(CONFIG.device)
+
+    if device.type != "cpu":
+        raise ValueError(
+            "This configuration is intended for CPU training. "
+            "Set CONFIG.device to 'cpu'."
+        )
+
+    model_directory, results_directory = get_artifact_directories()
+
+    checkpoint_path = model_directory / f"{language}_latest.pt"
+    best_model_path = model_directory / f"{language}_best.pt"
+    vocabulary_path = model_directory / f"{language}_vocabulary.json"
+    history_path = results_directory / f"{language}_history.json"
+    config_path = results_directory / f"{language}_experiment_config.json"
+
+    print("\n" + "=" * 60)
+    print(f"INTELLIREVIEW NEURAL TRAINING: {language.upper()}")
+    print(f"Device: {device}")
+    print(f"Batch size: {CONFIG.batch_size}")
+    print(f"Maximum sequence length: {CONFIG.max_sequence_length}")
+    print(f"Embedding dimension: {CONFIG.embedding_dim}")
+    print(f"Hidden dimension: {CONFIG.hidden_dim}")
+    print(f"LSTM layers: {CONFIG.num_layers}")
+    print("Dataset loading: FULL PARTITIONS")
+    print("Checkpoint selection: VALIDATION PR-AUC")
+    print("=" * 60)
+
+    (
+        train_dataset,
+        vocabulary,
+        positive_weight,
+        training_samples,
+    ) = load_training_data(
+        language,
+        vocabulary_path,
+        resume,
+    )
+
+    validation_dataset, validation_samples = load_validation_data(
+        language,
+        vocabulary,
+    )
+
+    print("\nPreparing data loaders...")
+
+    train_loader = create_loader(
+        train_dataset,
+        shuffle=True,
+    )
+
+    validation_loader = create_loader(
+        validation_dataset,
+        shuffle=False,
+    )
+
+    print(f"Training batches per epoch: {len(train_loader):,}")
+    print(f"Validation batches per epoch: {len(validation_loader):,}")
+
     model_parameters = {
         "vocab_size": len(vocabulary),
         "embedding_dim": CONFIG.embedding_dim,
         "hidden_dim": CONFIG.hidden_dim,
         "dropout": CONFIG.dropout,
-        "num_layers": 2,
+        "num_layers": CONFIG.num_layers,
     }
 
     model = BiLSTMAttention(
@@ -402,13 +451,9 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
         min_lr=1e-6,
     )
 
-    scaler = torch.amp.GradScaler(
-        "cuda",
-        enabled=use_amp,
-    )
-
     start_epoch = 1
     best_validation_loss = float("inf")
+    best_validation_pr_auc = float("-inf")
     patience_counter = 0
     best_results = None
     history = []
@@ -438,30 +483,22 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
                 "Model configuration differs from saved checkpoint."
             )
 
-        model.load_state_dict(
-            checkpoint["model_state_dict"]
-        )
-
-        optimizer.load_state_dict(
-            checkpoint["optimizer_state_dict"]
-        )
-
-        scheduler.load_state_dict(
-            checkpoint["scheduler_state_dict"]
-        )
-
-        scaler.load_state_dict(
-            checkpoint["scaler_state_dict"]
-        )
+        model.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
 
         start_epoch = checkpoint["epoch"] + 1
         best_validation_loss = checkpoint["best_validation_loss"]
+
+        best_validation_pr_auc = checkpoint.get(
+            "best_validation_pr_auc",
+            float("-inf"),
+        )
+
         patience_counter = checkpoint["patience_counter"]
         best_results = checkpoint["best_results"]
         history = checkpoint["history"]
-        total_training_seconds = checkpoint[
-            "total_training_seconds"
-        ]
+        total_training_seconds = checkpoint["total_training_seconds"]
 
         restore_random_states(checkpoint)
 
@@ -471,18 +508,19 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
         "language": language,
         "random_seed": CONFIG.random_seed,
         "device": str(device),
-        "mixed_precision": use_amp,
-        "training_samples": len(train_df),
-        "validation_samples": len(validation_df),
+        "training_samples": training_samples,
+        "validation_samples": validation_samples,
         "vocabulary_size": len(vocabulary),
         "model_parameters": model_parameters,
-        "max_sequence_length": MAX_SEQUENCE_LENGTH,
+        "max_sequence_length": CONFIG.max_sequence_length,
         "batch_size": CONFIG.batch_size,
         "learning_rate": CONFIG.learning_rate,
         "maximum_epochs": CONFIG.epochs,
         "early_stopping_patience": PATIENCE,
         "positive_class_weight": positive_weight,
-        "selection_metric": "validation_loss",
+        "selection_metric": "validation_pr_auc",
+        "early_stopping_metric": "validation_pr_auc",
+        "dataset_loading": "full_partitions",
     }
 
     save_json(config_path, experiment_config)
@@ -495,9 +533,7 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
             train_loader,
             criterion,
             optimizer,
-            scaler,
             device,
-            use_amp,
         )
 
         validation_loss, y_true, y_probability = run_epoch(
@@ -505,9 +541,7 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
             validation_loader,
             criterion,
             None,
-            scaler,
             device,
-            use_amp,
         )
 
         y_predictions = (
@@ -519,6 +553,14 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
             y_predictions,
             y_probability,
         )
+
+        current_pr_auc = float(metrics["pr_auc"])
+
+        if not np.isfinite(current_pr_auc):
+            raise ValueError(
+                "Validation PR-AUC is not finite. "
+                "Check validation labels and prediction probabilities."
+            )
 
         scheduler.step(validation_loss)
 
@@ -542,20 +584,22 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
         print(f"Training loss: {train_loss:.5f}")
         print(f"Validation loss: {validation_loss:.5f}")
         print(f"Validation F1: {metrics['f1']:.5f}")
-        print(f"Validation PR-AUC: {metrics['pr_auc']:.5f}")
+        print(f"Validation PR-AUC: {current_pr_auc:.5f}")
         print(
             f"Learning rate: "
             f"{optimizer.param_groups[0]['lr']:.7f}"
         )
         print(f"Epoch time: {epoch_seconds:.2f} seconds")
 
+        # Select the best checkpoint using validation PR-AUC.
         improved = (
-            validation_loss
-            < best_validation_loss - MIN_DELTA
+            current_pr_auc
+            > best_validation_pr_auc + MIN_DELTA
         )
 
         if improved:
-            best_validation_loss = validation_loss
+            best_validation_loss = float(validation_loss)
+            best_validation_pr_auc = current_pr_auc
             best_results = metrics
             patience_counter = 0
 
@@ -567,7 +611,9 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
                     "language": language,
                     "best_epoch": epoch,
                     "best_validation_loss": best_validation_loss,
+                    "best_validation_pr_auc": best_validation_pr_auc,
                     "validation_metrics": best_results,
+                    "selection_metric": "validation_pr_auc",
                     "random_seed": CONFIG.random_seed,
                 },
             )
@@ -578,10 +624,11 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
             patience_counter += 1
 
             print(
-                f"No significant improvement: "
+                f"No PR-AUC improvement: "
                 f"{patience_counter}/{PATIENCE}"
             )
 
+        # Save recovery state after every completed epoch.
         recovery_state = {
             "language": language,
             "epoch": epoch,
@@ -589,8 +636,8 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
             "model_parameters": model_parameters,
             "optimizer_state_dict": optimizer.state_dict(),
             "scheduler_state_dict": scheduler.state_dict(),
-            "scaler_state_dict": scaler.state_dict(),
             "best_validation_loss": best_validation_loss,
+            "best_validation_pr_auc": best_validation_pr_auc,
             "patience_counter": patience_counter,
             "best_results": best_results,
             "history": history,
@@ -603,18 +650,21 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
             recovery_state,
         )
 
+        best_epoch = (
+            max(
+                history,
+                key=lambda item: item["validation_metrics"]["pr_auc"],
+            )["epoch"]
+            if history else None
+        )
+
         save_json(
             history_path,
             {
                 **experiment_config,
-                "best_epoch": (
-                    min(
-                        history,
-                        key=lambda item: item["validation_loss"],
-                    )["epoch"]
-                    if history else None
-                ),
+                "best_epoch": best_epoch,
                 "best_validation_loss": best_validation_loss,
+                "best_validation_pr_auc": best_validation_pr_auc,
                 "best_validation_metrics": best_results,
                 "total_training_seconds": total_training_seconds,
                 "history": history,
@@ -627,6 +677,7 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
 
     print("\n" + "=" * 60)
     print(f"TRAINING FINISHED: {language.upper()}")
+    print(f"Best validation PR-AUC: {best_validation_pr_auc:.5f}")
     print(f"Best validation loss: {best_validation_loss:.5f}")
     print(f"Total training time: {total_training_seconds:.2f} seconds")
     print(f"Best model: {best_model_path}")
@@ -639,6 +690,7 @@ def train_neural_model(language: str, resume: bool = False) -> dict:
     return {
         "language": language,
         "best_validation_loss": best_validation_loss,
+        "best_validation_pr_auc": best_validation_pr_auc,
         "best_validation_metrics": best_results,
         "total_training_seconds": total_training_seconds,
         "best_model_path": str(best_model_path),
@@ -654,9 +706,9 @@ def main():
 
     parser.add_argument(
         "--language",
-        choices=["cpp", "python", "all"],
-        default="all",
-        help="Select which language model to train.",
+        choices=["cpp", "python"],
+        default="cpp",
+        help="Select one language model to train.",
     )
 
     parser.add_argument(
@@ -667,22 +719,13 @@ def main():
 
     args = parser.parse_args()
 
-    languages = (
-        ["cpp", "python"]
-        if args.language == "all"
-        else [args.language]
+    result = train_neural_model(
+        args.language,
+        resume=args.resume,
     )
 
-    results = {}
-
-    for language in languages:
-        results[language] = train_neural_model(
-            language,
-            resume=args.resume,
-        )
-
     print("\nNEURAL TRAINING SUMMARY")
-    print(json.dumps(results, indent=4))
+    print(json.dumps(result, indent=4))
 
 
 if __name__ == "__main__":
