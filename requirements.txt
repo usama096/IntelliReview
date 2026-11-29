@@ -9,5 +9,5 @@ streamlit
 pytest
 jupyter
 ruff
-radon
-        
+radon 
+torch
