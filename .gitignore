@@ -47,3 +47,5 @@ outputs/
 
 # Audit samples and quarantine data
 data/audit/*.csv
+
+.venv312/
